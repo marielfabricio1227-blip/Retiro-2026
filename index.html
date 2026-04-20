@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Itens do Retiro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #2d6a4f;
+    --green-mid: #40916c;
+    --green-light: #d8f3dc;
+    --green-pale: #f0faf3;
+    --amber: #e9c46a;
+    --text: #1b2e25;
+    --text-muted: #5a7a69;
+    --border: rgba(45,106,79,0.15);
+    --border-mid: rgba(45,106,79,0.25);
+    --surface: #ffffff;
+    --bg: #f4faf6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--green-dark);
+    padding: 1.5rem 1rem 1.25rem;
+    text-align: center;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 5vw, 30px);
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+  header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 4px;
+  }
+
+  .app { max-width: 680px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+  /* STATS */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 1rem 0;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 600; color: var(--green-dark); }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* GLOBAL PROGRESS */
+  .global-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 1rem;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .progress-track {
+    background: var(--green-light);
+    border-radius: 99px;
+    height: 9px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--green-mid), var(--green-dark));
+    height: 100%;
+    border-radius: 99px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ADD BUTTON */
+  .add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px;
+    background: var(--surface);
+    border: 1.5px dashed var(--border-mid);
+    border-radius: var(--radius);
+    color: var(--green-dark);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    transition: background .15s, border-color .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .add-btn:hover { background: var(--green-pale); border-color: var(--green-mid); }
+
+  /* ITEM CARD */
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    transition: border-color .2s, background .2s;
+  }
+  .item-card.done {
+    background: var(--green-pale);
+    border-color: #95d5b2;
+  }
+  .item-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .item-check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    accent-color: var(--green-dark);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .item-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+  }
+  .item-card.done .item-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+  .done-badge {
+    font-size: 11px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-radius: 99px;
+    padding: 3px 9px;
+    white-space: nowrap;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .item-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0 0 7px 28px;
+    flex-wrap: wrap;
+  }
+  .item-meta b { font-weight: 600; color: var(--text); }
+
+  .item-bar {
+    margin: 0 0 8px 28px;
+    background: var(--green-light);
+    border-radius: 99px;
+    height: 5px;
+    overflow: hidden;
+  }
+  .item-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-dark));
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .donations-list { margin: 0 0 6px 28px; }
+  .donation-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .donation-row:last-child { border-bottom: none; }
+  .donation-row span:last-child { font-weight: 600; color: var(--text); }
+
+  .add-donation-btn {
+    margin-left: 28px;
+    font-size: 12px;
+    color: var(--green-mid);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .add-donation-btn:hover { color: var(--green-dark); }
+
+  .item-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+  .del-btn {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 4px;
+  }
+  .del-btn:hover { color: #b33; }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.38);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 1rem;
+    backdrop-filter: blur(2px);
+  }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.4rem;
+    width: 100%;
+    max-width: 400px;
+    border: 1px solid var(--border-mid);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .modal h2 {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: var(--green-dark);
+    font-family: 'DM Serif Display', serif;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .field input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-mid);
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .field input:focus {
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(64,145,108,0.12);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+  .btn-cancel {
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-mid);
+    background: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .btn-cancel:hover { background: var(--bg); }
+  .btn-save {
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--green-dark);
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    transition: background .15s;
+  }
+  .btn-save:hover { background: var(--green-mid); }
+
+  .empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 420px) {
+    .stat-num { font-size: 18px; }
+    .item-meta { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Itens do Retiro</h1>
+  <p>Clique em "Adicionar Doação" para contribuir com um item</p>
+</header>
+
+<div class="app">
+  <div class="stats-bar" id="stats-bar"></div>
+
+  <div class="global-progress">
+    <div class="progress-label">
+      <span>Progresso geral do retiro</span>
+      <span id="global-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="global-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="openAddItem()">+ Adicionar Item</button>
+
+  <div id="items-list"></div>
+</div>
+
+<!-- Modal: Novo item -->
+<div class="modal-bg" id="modal-item" style="display:none">
+  <div class="modal">
+    <h2>Novo item</h2>
+    <div class="field">
+      <label>Nome do item</label>
+      <input id="inp-item-name" placeholder="Ex: Colchonete" />
+    </div>
+    <div class="field">
+      <label>Quantidade total necessária</label>
+      <input id="inp-item-qty" type="number" min="1" placeholder="Ex: 20" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-item')">Cancelar</button>
+      <button class="btn-save" onclick="saveItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova doação -->
+<div class="modal-bg" id="modal-donation" style="display:none">
+  <div class="modal">
+    <h2 id="donation-title">Adicionar doação</h2>
+    <div class="field">
+      <label>Seu nome</label>
+      <input id="inp-donor-name" placeholder="Ex: Maria Silva" />
+    </div>
+    <div class="field">
+      <label>Quantidade que vai doar</label>
+      <input id="inp-donor-qty" type="number" min="1" placeholder="Ex: 2" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-donation')">Cancelar</button>
+      <button class="btn-save" onclick="saveDonation()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'retiro_items_v1';
+  let items = [];
+  let currentDonationItem = null;
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) items = JSON.parse(raw);
+    } catch(e) { items = []; }
+    render();
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch(e) {}
+  }
+
+  function totalDonated(item) {
+    if (!item.donations) return 0;
+    return item.donations.reduce((s, d) => s + Number(d.qty), 0);
+  }
+
+  function render() {
+    const sorted = [...items].sort((a, b) => {
+      const aDone = a.done || totalDonated(a) >= a.qty;
+      const bDone = b.done || totalDonated(b) >= b.qty;
+      return aDone - bDone;
+    });
+
+    const totalNeeded = items.reduce((s, i) => s + Number(i.qty), 0);
+    const totalDon = items.reduce((s, i) => s + totalDonated(i), 0);
+    const doneCount = items.filter(i => i.done || totalDonated(i) >= i.qty).length;
+    const pct = totalNeeded > 0 ? Math.min(100, Math.round(totalDon / totalNeeded * 100)) : 0;
+
+    document.getElementById('stats-bar').innerHTML = `
+      <div class="stat"><div class="stat-num">${items.length}</div><div class="stat-lbl">Itens</div></div>
+      <div class="stat"><div class="stat-num">${doneCount}</div><div class="stat-lbl">Completos</div></div>
+      <div class="stat"><div class="stat-num">${pct}%</div><div class="stat-lbl">Atingido</div></div>
+    `;
+    document.getElementById('global-bar').style.width = pct + '%';
+    document.getElementById('global-pct').textContent = pct + '%';
+
+    const list = document.getElementById('items-list');
+    if (!items.length) {
+      list.innerHTML = '<div class="empty">Nenhum item cadastrado ainda.<br>Clique em "Adicionar Item" para começar.</div>';
+      return;
+    }
+
+    list.innerHTML = sorted.map(item => {
+      const donated = totalDonated(item);
+      const needed = Number(item.qty);
+      const remaining = Math.max(0, needed - donated);
+      const ipct = needed > 0 ? Math.min(100, Math.round(donated / needed * 100)) : 0;
+      const isDone = item.done || donated >= needed;
+
+      return `<div class="item-card ${isDone ? 'done' : ''}">
+        <div class="item-header">
+          <input type="checkbox" class="item-check" ${isDone ? 'checked' : ''} onchange="toggleDone('${item.id}', this.checked)" />
+          <span class="item-name">${item.name}</span>
+          ${isDone ? '<span class="done-badge">Completo</span>' : ''}
+        </div>
+        <div class="item-meta">
+          <span>Total: <b>${needed}</b></span>
+          <span>Doado: <b>${donated}</b></span>
+          <span>Faltam: <b>${remaining}</b></span>
+          <span><b>${ipct}%</b></span>
+        </div>
+        <div class="item-bar"><div class="item-bar-fill" style="width:${ipct}%"></div></div>
+        ${item.donations && item.donations.length ? `
+          <div class="donations-list">
+            ${item.donations.map(d => `<div class="donation-row"><span>${d.name}</span><span>${d.qty}</span></div>`).join('')}
+          </div>` : ''}
+        <button class="add-donation-btn" onclick="openAddDonation('${item.id}')">+ Adicionar doação</button>
+        <div class="item-actions"><button class="del-btn" onclick="deleteItem('${item.id}')">Remover item</button></div>
+      </div>`;
+    }).join('');
+  }
+
+  function openAddItem() {
+    document.getElementById('inp-item-name').value = '';
+    document.getElementById('inp-item-qty').value = '';
+    document.getElementById('modal-item').style.display = 'flex';
+    setTimeout(() => document.getElementById('inp-item-name').focus(), 100);
+  }
+
+  function saveItem() {
+    const name = document.getElementById('inp-item-name').value.trim();
+    const qty = parseInt(document.getElementById('inp-item-qty').value);
+    if (!name || !qty || qty < 1) return;
+    items.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      name, qty, done: false, donations: []
+    });
+    saveLocal(); render();
+    closeModal('modal-item');
+  }
+
+  function openAddDonation(id) {
+    currentDonationItem = id;
+    const item = items.find(i => i.id === id);
+    document.getElementById('donation-title').textContent = 'Doação para: ' + item.name;
+    document.getElementById('inp-donor-name').value = '';
+    document.getElementById('inp-donor-qty').value = '';
+    document.getElementById('modal-donation').style.display = 'flex';
+    setTimeout(() => document.getElementById('inp-donor-name').focus(), 100);
+  }
+
+  function saveDonation() {
+    const name = document.getElementById('inp-donor-name').value.trim();
+    const qty = parseInt(document.getElementById('inp-donor-qty').value);
+    if (!name || !qty || qty < 1) return;
+    const item = items.find(i => i.id === currentDonationItem);
+    if (!item) return;
+    if (!item.donations) item.donations = [];
+    item.donations.push({ name, qty });
+    saveLocal(); render();
+    closeModal('modal-donation');
+  }
+
+  function toggleDone(id, checked) {
+    const item = items.find(i => i.id === id);
+    if (item) { item.done = checked; saveLocal(); render(); }
+  }
+
+  function deleteItem(id) {
+    if (!confirm('Remover este item?')) return;
+    items = items.filter(i => i.id !== id);
+    saveLocal(); render();
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  document.querySelectorAll('.modal-bg').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.style.display = 'none'; });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-bg').forEach(m => m.style.display = 'none');
+  });
+
+  loadLocal();
+</script>
+</body>
+</html>
